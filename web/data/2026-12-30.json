@@ -1,0 +1,41 @@
+{
+  "edition_date": "2026-12-30",
+  "title": "Tech TL;DR, Wednesday 30 December",
+  "coverage_note": "Last 24 hours, through 12:01 p.m. IST, December 30. Publication times for the two security reports weren’t available in the search results, so their precise inclusion in the 24-hour window is uncertain.",
+  "source_run_at": "2026-12-30T12:02:13+05:30",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "Google AI code stolen",
+      "summary": "Google disclosed that an attacker accessed a testing environment and copied code from two Gemini models. Google says it found no signs of access to customer, user or training data; the incident highlights the security risks around AI development infrastructure.",
+      "source_links": [
+        { "label": "Google", "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment" }
+      ],
+      "action_note": null,
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 2,
+      "headline": "PaperCut fixes under-attack software",
+      "summary": "PaperCut released fixes for its NG and MF print-management products after targeted attacks.",
+      "source_links": [
+        { "label": "The Hacker News", "url": "https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html" }
+      ],
+      "action_note": "Action for administrators: upgrade to the appropriate fixed release—26.0.8 or 25.0.15—and check for compromise; patching alone won’t remove an existing attacker.",
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 3,
+      "headline": "HaloPSA servers targeted",
+      "summary": "Halo says attackers have exploited a flaw on some unpatched, self-hosted servers; hosted instances have been patched.",
+      "source_links": [
+        { "label": "The Hacker News", "url": "https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html" }
+      ],
+      "action_note": "Action for self-hosted customers: update and inspect for compromise, even if already patched.",
+      "image_url": null,
+      "image_alt": null
+    }
+  ]
+}
