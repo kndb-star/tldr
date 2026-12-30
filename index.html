@@ -1,6 +1,62 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Morning Briefing</title><style>
-:root{color-scheme:light; font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#182333;background:#f5f3ed}body{margin:0}main{max-width:760px;margin:0 auto;padding:70px 24px 90px}.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#526a62;font-weight:700}h1{font-family:Georgia,serif;font-size:clamp(2.8rem,8vw,5rem);line-height:1;letter-spacing:-.04em;margin:16px 0 22px}.intro{color:#61706d;font-size:1.1rem}section{margin-top:46px;border-top:1px solid #ccd3cc}article{padding:25px 0;line-height:1.7;font-size:1.05rem;border-bottom:1px solid #ccd3cc}strong{color:#172d28}a{color:#12634f;text-underline-offset:3px}.note{color:#65726e;line-height:1.6}footer{margin-top:45px;color:#78827d;font-size:.85rem}</style></head><body><main><div class="eyebrow">A daily perspective</div><h1>Morning<br>Briefing<span style="color:#b0774c">.</span></h1><div class="intro">The tech stories that matter, in a few minutes.</div><section><p class="note"><em>Last 24 hours, through 12:01 p.m. IST, December 30</em></p>
-<article><strong>Google AI code stolen:</strong> Google disclosed that an attacker accessed a testing environment and copied code from two Gemini models. Google says it found no signs of access to customer, user or training data; the incident highlights the security risks around AI development infrastructure. <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment" rel="noopener noreferrer">Google ↗</a></article>
-<article><strong>PaperCut fixes under-attack software:</strong> PaperCut released fixes for its NG and MF print-management products after targeted attacks. <strong>Action for administrators:</strong> upgrade to the appropriate fixed release—26.0.8 or 25.0.15—and check for compromise; patching alone won’t remove an existing attacker. <a href="https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html" rel="noopener noreferrer">The Hacker News ↗</a></article>
-<article><strong>HaloPSA servers targeted:</strong> Halo says attackers have exploited a flaw on some unpatched, self-hosted servers; hosted instances have been patched. <strong>Action for self-hosted customers:</strong> update and inspect for compromise, even if already patched. <a href="https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html" rel="noopener noreferrer">The Hacker News ↗</a></article>
-<p class="note">Publication times for the two security reports weren’t available in the search results, so their precise inclusion in the 24-hour window is uncertain.</p></section><footer>Sources are linked with each story. Times are shown as reported in the briefing.</footer></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A concise, source-linked briefing on the stories shaping technology.">
+  <meta name="color-scheme" content="dark light">
+  <title>TL;DR — A briefing for curious minds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to briefing</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="sidebar-top"><button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="night active" aria-hidden="true">☾</span><span class="day" aria-hidden="true">☀</span></button><button class="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button></div>
+      <a class="wordmark" href="./" aria-label="TL;DR home"><span class="wordmark-mark" aria-hidden="true">&gt;_</span><span>TL;DR<span class="wordmark-dot">.</span></span></a>
+      <p class="header-description">A little less noise.<br><span>A lot more signal.</span></p>
+      <nav id="main-nav" class="header-nav" aria-label="Main navigation">
+        <a href="#content" id="latest-link"><span aria-hidden="true">◈</span> latest</a>
+        <a href="#archive"><span aria-hidden="true">◉</span> archive</a>
+      </nav>
+    </header>
+
+    <main id="content" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> THE DAILY DOWNLOAD <span class="eyebrow-slash">//</span> TECH, BRIEFLY</p>
+          <h1 id="page-title">Keep up.<br><span>Move on.</span></h1>
+          <p class="intro-text">The stories worth knowing, minus the endless scroll. A little context, useful links, and you’re back to building.</p>
+        </div>
+        <div class="intro-aside" aria-hidden="true"><span class="aside-bracket">[</span><span>READ<br>THINK<br>BUILD</span><span class="aside-bracket">]</span></div>
+      </section>
+
+      <div class="content-layout">
+        <section class="briefing" aria-labelledby="edition-title">
+          <div class="section-rule"><span>01 <span class="rule-divider">/</span> THE BRIEFING</span><span id="edition-label">LATEST EDITION</span></div>
+          <div class="edition-heading">
+            <div><p class="micro-label" id="edition-date">THE LATEST</p><h2 id="edition-title">Your next read<span class="accent">.</span></h2></div>
+            <span class="edition-symbol" aria-hidden="true">↘</span>
+          </div>
+          <p id="coverage-note" class="coverage-note" hidden></p>
+          <div id="status" class="state" role="status" aria-live="polite"><span class="state-code">// LOADING</span><p>Fetching the latest briefing…</p></div>
+          <div id="stories" class="stories"></div>
+        </section>
+        <aside class="sidebar" id="archive" aria-labelledby="archive-title">
+          <div class="section-rule"><span>02 <span class="rule-divider">/</span> THE ARCHIVE</span><span>INDEX</span></div>
+          <div class="sidebar-heading"><h2 id="archive-title">Previous<br> editions<span class="accent">.</span></h2><span aria-hidden="true">↙</span></div>
+          <p class="sidebar-intro">Missed a briefing? Pick up where you left off.</p>
+          <div id="archive-list" class="archive-list"><p class="archive-placeholder">Editions will appear here.</p></div>
+          <div class="sidebar-note"><span class="note-prompt" aria-hidden="true">&gt;_</span><p>Less scrolling.<br><strong>More knowing.</strong></p></div>
+        </aside>
+      </div>
+    </main>
+    <footer class="site-footer"><a class="footer-wordmark" href="./">TL;DR<span class="accent">.</span></a><p>Stay curious. Sources are linked with every story.</p><a href="#content">BACK TO TOP ↑</a></footer>
+  </div>
+  <noscript><div class="noscript">JavaScript is needed to load briefings from the public Data API.</div></noscript>
+</body>
+</html>
