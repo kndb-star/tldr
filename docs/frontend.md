@@ -2,6 +2,10 @@
 
 The frontend is a static site. On Render create a Static Site, set its build command to `node build.cjs`, its publish directory to `dist`, and its environment variable `DATA_API_URL` to the public HTTPS Neon Data API URL. The build uses only built-in Node.js modules. The public endpoint is embedded in `app.js`; the corresponding Auth URL is derived at runtime for anonymous tokens. The build ships `index.html`, `styles.css`, and `app.js`; it does not ship `.env` or the writer. There is no frontend database password.
 
+## GitHub Pages
+
+In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. Under **Settings → Secrets and variables → Actions → Variables**, add `DATA_API_URL` with the same public Neon Data API URL. The **Deploy to GitHub Pages** workflow builds `dist` on pushes to `main` and can also be run manually. Add the Pages site's origin to Neon Auth's trusted domains. For a project site such as `https://kndb-star.github.io/tldr/`, the origin is `https://kndb-star.github.io`.
+
 ## Neon setup required before the site can display editions
 
 1. Enable Neon Data API and Managed Better Auth for the same database and branch. Set Render's `DATA_API_URL` to the **public HTTPS** Data API URL ending in `/rest/v1`. The app derives the corresponding Auth URL using Neon's documented endpoint convention. The build validates that the value is a Neon HTTPS Data API URL with no credentials, query, or fragment. **Never put a Postgres connection string, database password, Neon management API key, privileged JWT, or writer credential here.**
