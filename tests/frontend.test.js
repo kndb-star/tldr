@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createDataClient, safeUrl, formatDate, authUrlFromDataApi } = require('../app.js');
+const { createDataClient, safeUrl, formatDate, authUrlFromDataApi } = require('../web/app.js');
 
 test('derives Managed Better Auth from the public Neon Data API URL', () => {
   assert.equal(authUrlFromDataApi('https://ep-example.apirest.c-2.us-east-1.aws.neon.tech/neondb/rest/v1'), 'https://ep-example.neonauth.c-2.us-east-1.aws.neon.tech/neondb/auth');

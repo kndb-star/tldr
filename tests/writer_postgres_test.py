@@ -45,7 +45,7 @@ class LocalPostgresTests(unittest.TestCase):
             raise unittest.SkipTest(f"could not start disposable local Postgres: {type(exc).__name__}") from None
         cls.addClassCleanup(cls.stop)
         cls.url = f"postgresql://tldr_test@127.0.0.1:{cls.port}/postgres?sslmode=disable"
-        schema = (writer.ROOT / "schema_and_initial_briefing.sql").read_text(encoding="utf-8")
+        schema = (writer.ROOT / "database" / "schema_and_initial_briefing.sql").read_text(encoding="utf-8")
         cls.psql(schema)
 
     @classmethod

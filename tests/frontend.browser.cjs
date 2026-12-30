@@ -1,19 +1,20 @@
-// Run with: NODE_PATH=/path/to/node_modules node tests/frontend.browser.cjs
+// Serve web/ on port 8765, then run: node tests/frontend.browser.cjs
 // Uses a locally installed Playwright and Chrome/Edge. Routes are fixtures, not live Neon.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const baseUrl = process.env.FRONTEND_TEST_URL || 'http://127.0.0.1:8765/';
 
 (async () => {
-  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')
+  const app = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8')
     .replace("dataApiUrl: '',", "authUrl: 'https://auth.test/db/auth', dataApiUrl: 'https://api.test/db/rest/v1',");
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
     const unconfigured = await browser.newPage();
     const unconfiguredRequests = [];
     unconfigured.on('request', request => { if (/\/(token\/anonymous|briefings|stories)/.test(request.url())) unconfiguredRequests.push(request.url()); });
-    await unconfigured.goto('http://127.0.0.1:8765/', { waitUntil: 'domcontentloaded' });
+    await unconfigured.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await unconfigured.getByText('The briefing is not configured.', { exact: false }).waitFor();
     assert.equal(unconfiguredRequests.length, 0);
     await unconfigured.getByRole('button', { name: /Try again/ }).click();
@@ -22,7 +23,7 @@ const path = require('node:path');
     const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.route('http://127.0.0.1:8765/app.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: app }));
+    await page.route(new URL('app.js', baseUrl).href, route => route.fulfill({ status: 200, contentType: 'text/javascript', body: app }));
     const calls = [];
     await page.route('https://auth.test/**', route => {
       calls.push(route.request().method() + ' ' + route.request().url());
@@ -42,7 +43,7 @@ const path = require('node:path');
       const cursor = url.searchParams.get('edition_date') || url.searchParams.get('display_order');
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(cursor ? [] : rows) });
     });
-    await page.goto('http://127.0.0.1:8765/', { waitUntil: 'domcontentloaded' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.story');
     assert.equal(await page.locator('form, .account, [id^="auth-"]').count(), 0, 'public site has no account controls');
     assert.equal(await page.locator('script[src*="auth-bundle"]').count(), 0, 'public site loads no account bundle');

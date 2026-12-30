@@ -1,6 +1,6 @@
 """Publish structured TLDR JSON to the existing Postgres schema.
 
-See writer.md for the input contract, privileges, and operational guidance.
+See docs/writer.md for the input contract, privileges, and operational guidance.
 """
 import argparse
 import base64
