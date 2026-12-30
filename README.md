@@ -1,15 +1,12 @@
 # TL;DR
 
-A source-linked tech briefing and edition archive.
+A source-linked daily tech briefing, stored as plain JSON files in the repo and deployed to GitHub Pages.
 
 | Path | Purpose |
 | --- | --- |
-| `web/` | Frontend HTML, CSS, and JavaScript |
-| `build.cjs` | Builds the static site with its public Data API URL |
-| `database/` | PostgreSQL schema, initial edition, and anonymous read grants |
-| `writer.py` | Publishes a complete briefing from JSON |
-| `tests/` | Frontend and writer tests |
+| `web/` | Frontend HTML, CSS, JavaScript, and daily JSON data in `web/data/` |
+| `build.cjs` | Builds the static site into `dist/` (including `web/data/`) |
 
-For Render, set the build command to `node build.cjs` and the publish directory to `dist`. See the [frontend setup](docs/frontend.md) and [publishing guide](docs/writer.md).
+Each day is one file, `web/data/YYYY-MM-DD.json`; `web/data/index.json` lists all editions newest first with `edition_date`, `title`, and `headlines`. Pushing a new file triggers GitHub Actions to build and deploy the site.
 
-`publish.py` is the legacy Markdown-to-HTML publisher. Use `writer.py` for the current site.
+Locally preview with `node build.cjs` then `python -m http.server 8765 --bind 127.0.0.1 --directory dist`.

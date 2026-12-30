@@ -1,92 +1,83 @@
 'use strict';
 
-const PUBLIC_CONFIG = Object.freeze({
-  // Public endpoint only, injected by the static build. Never put a secret here.
-  dataApiUrl: '',
-});
-
-function authUrlFromDataApi(value) {
-  try {
-    const url = new URL(value);
-    const labels = url.hostname.split('.');
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || labels[1] !== 'apirest' || !url.hostname.endsWith('.neon.tech') || !url.pathname.replace(/\/$/, '').endsWith('/rest/v1')) throw new Error();
-    labels[1] = 'neonauth';
-    url.hostname = labels.join('.');
-    url.pathname = url.pathname.replace(/\/$/, '').slice(0, -'/rest/v1'.length) + '/auth';
-    return url.href.replace(/\/$/, '');
-  } catch { throw new Error('The briefing is not configured. Add a public Neon Data API URL in the static build configuration.'); }
+function isValidDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
-function createDataClient(config, fetcher = globalThis.fetch) {
-  let cachedToken = null;
-  function endpoints() {
-    function endpoint(value, suffix) {
-      try {
-        const url = new URL(value);
-        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.replace(/\/$/, '').endsWith(suffix)) throw new Error();
-        return url.href.replace(/\/$/, '');
-      } catch { throw new Error('The briefing is not configured. Add the public HTTPS Neon Auth and Data API URLs in app.js.'); }
+function createDataClient(config = {}, fetcher = globalThis.fetch) {
+  const baseUrl = config.baseUrl || (typeof document !== 'undefined' ? document.baseURI : undefined);
+  function dataUrl(path) {
+    try {
+      return new URL(`data/${path}`, baseUrl).href;
+    } catch {
+      throw new Error('The briefing data could not be located.');
     }
-    return { auth: endpoint(config.authUrl || authUrlFromDataApi(config.dataApiUrl), '/auth'), data: endpoint(config.dataApiUrl, '/rest/v1') };
   }
-  async function token(auth) {
-    if (cachedToken && cachedToken.expires > Date.now() + 30000) return cachedToken.value;
+  async function fetchJson(path) {
+    const url = dataUrl(path);
     let response;
-    try { response = await fetcher(`${auth}/token/anonymous`, { method: 'GET', credentials: 'omit', headers: { Accept: 'application/json' } }); }
-    catch { throw new Error('Could not reach Neon Auth. Check the connection, Auth setup, and whether this site origin is allowed.'); }
-    if (!response.ok) throw new Error(`Neon Auth could not issue an anonymous token (${response.status}). Check Auth setup and allowed origins.`);
-    let body;
-    try { body = await response.json(); } catch { throw new Error('Neon Auth returned an invalid token response.'); }
-    if (!body || typeof body.token !== 'string' || !body.token || !Number.isFinite(body.expires_at)) throw new Error('Neon Auth returned an invalid token response.');
-    cachedToken = { value: body.token, expires: body.expires_at * 1000 };
-    return cachedToken.value;
+    try {
+      response = await fetcher(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
+    } catch {
+      throw new Error('Could not reach the briefing data. Check your connection.');
+    }
+    if (!response.ok) throw new Error(`The briefing data could not be loaded (${response.status}).`);
+    try {
+      return await response.json();
+    } catch {
+      throw new Error('The briefing data returned an invalid response.');
+    }
   }
-  async function query(table, params, retry = true) {
-    const { auth, data } = endpoints();
-    const bearer = await token(auth);
-    const url = new URL(`${data}/${table}`);
-    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-    let response;
-    try { response = await fetcher(url.href, { method: 'GET', credentials: 'omit', headers: { Authorization: `Bearer ${bearer}`, 'Accept-Profile': 'tldr', Accept: 'application/json' } }); }
-    catch { throw new Error('Could not reach the Data API. Check your connection and Data API URL.'); }
-    if (response.status === 401 && retry) { cachedToken = null; return query(table, params, false); }
-    if (!response.ok) throw new Error(`The Data API could not load this briefing (${response.status}). Check anonymous read access, RLS policies, and the exposed tldr schema.`);
-    let rows;
-    try { rows = await response.json(); } catch { throw new Error('The Data API returned an invalid response.'); }
-    if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || !safeStoredId(row.id))) throw new Error('The Data API returned an invalid response.');
-    return rows;
-  }
-  async function allRows(table, params) {
-    const result = [];
-    const cursors = new Set();
-    // Use keyset pagination: a newly published edition cannot shift later pages.
-    let nextParams = { ...params };
-    for (;;) {
-      const page = await query(table, { ...nextParams, limit: '200' });
-      if (!page.length) return result;
-      result.push(...page);
-      if (table === 'briefings') {
-        const cursor = page.at(-1).edition_date;
-        if (typeof cursor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(cursor) || cursors.has(cursor)) throw new Error('The Data API returned an invalid or repeated edition page.');
-        cursors.add(cursor);
-        nextParams = { ...params, edition_date: `lt.${cursor}` };
-      } else {
-        const cursor = page.at(-1).display_order;
-        if (!Number.isSafeInteger(cursor) || cursor < 1 || cursors.has(cursor)) throw new Error('The Data API returned an invalid or repeated story page.');
-        cursors.add(cursor);
-        nextParams = { ...params, display_order: `gt.${cursor}` };
+  function isText(value) { return typeof value === 'string'; }
+  async function listEditions() {
+    const body = await fetchJson('index.json');
+    if (!body || typeof body !== 'object' || !Array.isArray(body.editions)) throw new Error('The briefing index is invalid.');
+    const seen = new Set();
+    const editions = body.editions.map(edition => {
+      if (!edition || typeof edition !== 'object' || !isValidDate(edition.edition_date) || !isText(edition.title) ||
+          !Array.isArray(edition.headlines) || edition.headlines.some(headline => !isText(headline)) || seen.has(edition.edition_date)) {
+        throw new Error('The briefing index is invalid.');
       }
-    }
+      seen.add(edition.edition_date);
+      return { edition_date: edition.edition_date, title: edition.title, headlines: edition.headlines };
+    });
+    return editions.sort((a, b) => b.edition_date.localeCompare(a.edition_date));
   }
-  function safeStoredId(value) { return typeof value === 'string' ? /^\d+$/.test(value) : Number.isSafeInteger(value) && value >= 0; }
-  return {
-    listBriefings: () => allRows('briefings', { select: 'id,edition_date,title,coverage_note', order: 'edition_date.desc' }),
-    listStories: (id) => {
-      if (!safeStoredId(id)) throw new Error('Invalid briefing ID.');
-      return allRows('stories', { select: 'id,display_order,headline,summary,source_links,action_note,image_url,image_alt', briefing_id: `eq.${id}`, order: 'display_order.asc' });
-    },
-  };
+  async function getEdition(editionDate) {
+    if (!isValidDate(editionDate)) throw new Error('Invalid edition date.');
+    const body = await fetchJson(`${editionDate}.json`);
+    if (!body || typeof body !== 'object' || body.edition_date !== editionDate || !isText(body.title) ||
+        !(body.coverage_note == null || isText(body.coverage_note)) || !(body.source_run_at == null || isText(body.source_run_at)) ||
+        !Array.isArray(body.stories)) {
+      throw new Error('The briefing data is invalid.');
+    }
+    const seenOrders = new Set();
+    const stories = body.stories.map(story => {
+      if (!story || typeof story !== 'object' || !Number.isSafeInteger(story.display_order) || story.display_order < 1 ||
+          seenOrders.has(story.display_order) || !isText(story.headline) || !isText(story.summary) ||
+          !Array.isArray(story.source_links) || !(story.action_note == null || isText(story.action_note)) ||
+          !(story.image_url == null || isText(story.image_url)) || !(story.image_alt == null || isText(story.image_alt))) {
+        throw new Error('The briefing data is invalid.');
+      }
+      seenOrders.add(story.display_order);
+      if (!story.source_links.length || story.source_links.some(link => !link || typeof link !== 'object' || !isText(link.label) || !isText(link.url))) {
+        throw new Error('The briefing data is invalid.');
+      }
+      return story;
+    }).sort((a, b) => a.display_order - b.display_order);
+    return {
+      edition_date: body.edition_date,
+      title: body.title,
+      coverage_note: body.coverage_note ?? null,
+      source_run_at: body.source_run_at ?? null,
+      stories,
+    };
+  }
+  return { listEditions, getEdition };
 }
+
 function safeUrl(value) { try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null; } catch { return null; } }
 function formatDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Date unavailable';
@@ -94,12 +85,10 @@ function formatDate(value) {
   if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== value) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
 }
-if (typeof module !== 'undefined') module.exports = { createDataClient, safeUrl, formatDate, authUrlFromDataApi };
+if (typeof module !== 'undefined') module.exports = { createDataClient, safeUrl, formatDate, isValidDate };
 
 if (typeof document !== 'undefined') {
   const themeToggle = document.querySelector('.theme-toggle');
-  const navToggle = document.querySelector('.mobile-nav-toggle');
-  const nav = document.querySelector('.header-nav');
   if (themeToggle) themeToggle.addEventListener('click', () => {
     const light = document.documentElement.classList.toggle('light');
     themeToggle.setAttribute('aria-pressed', String(light));
@@ -107,21 +96,10 @@ if (typeof document !== 'undefined') {
     themeToggle.querySelector('.night').classList.toggle('active', !light);
     themeToggle.querySelector('.day').classList.toggle('active', light);
   });
-  if (navToggle && nav) {
-    const closeNav = () => { navToggle.setAttribute('aria-expanded', 'false'); navToggle.setAttribute('aria-label', 'Open navigation'); document.body.classList.remove('nav-open'); };
-    navToggle.addEventListener('click', () => {
-      const open = navToggle.getAttribute('aria-expanded') !== 'true';
-      navToggle.setAttribute('aria-expanded', String(open));
-      navToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      document.body.classList.toggle('nav-open', open);
-    });
-    nav.addEventListener('click', event => { if (event.target.closest('a')) closeNav(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.body.classList.contains('nav-open')) { closeNav(); navToggle.focus(); } });
-  }
-  const client = createDataClient(PUBLIC_CONFIG);
-  const ui = Object.fromEntries(['edition-label', 'edition-date', 'edition-title', 'coverage-note', 'status', 'stories', 'archive-list', 'latest-link'].map(id => [id, document.getElementById(id)]));
+  const client = createDataClient();
+  const ui = Object.fromEntries(['edition-date', 'coverage-note', 'status', 'stories', 'archive-list'].map(id => [id, document.getElementById(id)]));
   let editions = [];
-  let activeId = null;
+  let activeDate = null;
   let requestVersion = 0;
 
   function element(tag, className, text) {
@@ -150,10 +128,10 @@ if (typeof document !== 'undefined') {
     editions.forEach((edition, index) => {
       const button = element('button', 'archive-item');
       button.type = 'button';
-      button.setAttribute('aria-current', String(String(edition.id) === String(activeId)));
+      button.setAttribute('aria-current', String(edition.edition_date === activeDate));
       const detail = element('span');
       detail.append(element('strong', '', formatDate(edition.edition_date)), element('small', '', index === 0 ? 'Latest edition' : String(edition.title || 'Briefing')));
-      button.append(detail, element('span', '', '↗'));
+      button.append(detail);
       button.addEventListener('click', () => { selectEdition(edition); document.getElementById('content').focus({ preventScroll: true }); document.getElementById('content').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       ui['archive-list'].append(button);
     });
@@ -194,38 +172,36 @@ if (typeof document !== 'undefined') {
   }
   async function selectEdition(edition) {
     const version = ++requestVersion;
-    activeId = edition.id;
+    activeDate = edition.edition_date;
     renderArchive();
-    ui['edition-label'].textContent = String(edition.id) === String(editions[0]?.id) ? 'LATEST EDITION' : 'FROM THE ARCHIVE';
     ui['edition-date'].textContent = formatDate(edition.edition_date).toUpperCase();
-    ui['edition-title'].replaceChildren(document.createTextNode(String(edition.title || 'The briefing')), element('span', 'accent', '.'));
-    ui['coverage-note'].textContent = String(edition.coverage_note || '');
-    ui['coverage-note'].hidden = !edition.coverage_note;
+    ui['coverage-note'].textContent = '';
+    ui['coverage-note'].hidden = true;
     ui.stories.replaceChildren();
     setStatus('LOADING', 'Fetching this edition…');
     try {
-      const stories = await client.listStories(edition.id);
+      const briefing = await client.getEdition(edition.edition_date);
       if (version !== requestVersion) return;
-      if (!stories.length) { setStatus('EMPTY', 'There are no stories in this edition yet.'); return; }
+      ui['coverage-note'].textContent = String(briefing.coverage_note || '');
+      ui['coverage-note'].hidden = !briefing.coverage_note;
+      if (!briefing.stories.length) { setStatus('EMPTY', 'There are no stories in this edition yet.'); return; }
       ui.status.hidden = true;
-      ui.stories.replaceChildren(...stories.map(renderStory));
+      ui.stories.replaceChildren(...briefing.stories.map(renderStory));
     } catch (error) {
       if (version === requestVersion) setStatus('UNAVAILABLE', error.message || 'Could not load this edition.', () => selectEdition(edition));
     }
   }
   async function start() {
     ++requestVersion;
-    activeId = null;
+    activeDate = null;
     editions = [];
     ui.stories.replaceChildren();
     ui['coverage-note'].hidden = true;
     ui['edition-date'].textContent = 'THE LATEST';
-    ui['edition-title'].replaceChildren(document.createTextNode('Your next read'), element('span', 'accent', '.'));
-    ui['edition-label'].textContent = 'LATEST EDITION';
     ui['archive-list'].replaceChildren(element('p', 'archive-placeholder', 'Loading editions…'));
     setStatus('LOADING', 'Fetching the latest briefing…');
     try {
-      const rows = await client.listBriefings();
+      const rows = await client.listEditions();
       editions = rows;
       renderArchive();
       if (!rows.length) { setStatus('EMPTY', 'No briefings have been published yet. Check back soon.'); return; }
@@ -235,6 +211,5 @@ if (typeof document !== 'undefined') {
       setStatus('UNAVAILABLE', error.message || 'Could not load the briefing.', start);
     }
   }
-  ui['latest-link'].addEventListener('click', () => { if (editions.length) selectEdition(editions[0]); });
   start();
 }

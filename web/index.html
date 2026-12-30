@@ -15,48 +15,34 @@
 <body>
   <a class="skip-link" href="#content">Skip to briefing</a>
   <div class="site-shell">
-    <header class="site-header">
-      <div class="sidebar-top"><button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="night active" aria-hidden="true">☾</span><span class="day" aria-hidden="true">☀</span></button><button class="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button></div>
-      <a class="wordmark" href="./" aria-label="TL;DR home"><span class="wordmark-mark" aria-hidden="true">&gt;_</span><span>TL;DR<span class="wordmark-dot">.</span></span></a>
-      <p class="header-description">A little less noise.<br><span>A lot more signal.</span></p>
-      <nav id="main-nav" class="header-nav" aria-label="Main navigation">
-        <a href="#content" id="latest-link"><span aria-hidden="true">◈</span> latest</a>
-        <a href="#archive"><span aria-hidden="true">◉</span> archive</a>
-      </nav>
+    <header class="site-top">
+      <a class="wordmark" href="./" aria-label="TL;DR home"><span>TL;DR<span class="wordmark-dot">.</span></span></a>
+      <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="night active" aria-hidden="true">☾</span><span class="day" aria-hidden="true">☀</span></button>
     </header>
 
     <main id="content" tabindex="-1">
-      <section class="intro" aria-labelledby="page-title">
-        <div class="intro-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> THE DAILY DOWNLOAD <span class="eyebrow-slash">//</span> TECH, BRIEFLY</p>
-          <h1 id="page-title">Keep up.<br><span>Move on.</span></h1>
-          <p class="intro-text">The stories worth knowing, minus the endless scroll. A little context, useful links, and you’re back to building.</p>
-        </div>
-        <div class="intro-aside" aria-hidden="true"><span class="aside-bracket">[</span><span>READ<br>THINK<br>BUILD</span><span class="aside-bracket">]</span></div>
-      </section>
-
       <div class="content-layout">
-        <section class="briefing" aria-labelledby="edition-title">
-          <div class="section-rule"><span>01 <span class="rule-divider">/</span> THE BRIEFING</span><span id="edition-label">LATEST EDITION</span></div>
-          <div class="edition-heading">
-            <div><p class="micro-label" id="edition-date">THE LATEST</p><h2 id="edition-title">Your next read<span class="accent">.</span></h2></div>
-            <span class="edition-symbol" aria-hidden="true">↘</span>
-          </div>
+        <section class="briefing" aria-label="Today's briefing">
+          <div class="section-rule"><span>Today's Briefing</span></div>
+          <p class="micro-label" id="edition-date">THE LATEST</p>
           <p id="coverage-note" class="coverage-note" hidden></p>
           <div id="status" class="state" role="status" aria-live="polite"><span class="state-code">// LOADING</span><p>Fetching the latest briefing…</p></div>
           <div id="stories" class="stories"></div>
         </section>
-        <aside class="sidebar" id="archive" aria-labelledby="archive-title">
-          <div class="section-rule"><span>02 <span class="rule-divider">/</span> THE ARCHIVE</span><span>INDEX</span></div>
-          <div class="sidebar-heading"><h2 id="archive-title">Previous<br> editions<span class="accent">.</span></h2><span aria-hidden="true">↙</span></div>
-          <p class="sidebar-intro">Missed a briefing? Pick up where you left off.</p>
+
+        <section class="archive" id="archive" aria-labelledby="archive-title">
+          <div class="section-rule"><span>Archives</span></div>
+          <div class="archive-heading"><h2 id="archive-title">Previous editions<span class="accent">.</span></h2></div>
+          <p class="archive-intro">Missed a briefing? Pick up where you left off.</p>
           <div id="archive-list" class="archive-list"><p class="archive-placeholder">Editions will appear here.</p></div>
-          <div class="sidebar-note"><span class="note-prompt" aria-hidden="true">&gt;_</span><p>Less scrolling.<br><strong>More knowing.</strong></p></div>
-        </aside>
+        </section>
       </div>
     </main>
-    <footer class="site-footer"><a class="footer-wordmark" href="./">TL;DR<span class="accent">.</span></a><p>Stay curious. Sources are linked with every story.</p><a href="#content">BACK TO TOP ↑</a></footer>
+    <footer class="site-footer">
+      <p>Scraped from permitting sites, summarized and curated to my interests. Every story links its source.</p>
+      <a href="#content">BACK TO TOP ↑</a>
+    </footer>
   </div>
-  <noscript><div class="noscript">JavaScript is needed to load briefings from the public Data API.</div></noscript>
+  <noscript><div class="noscript">JavaScript is needed to load the briefing data.</div></noscript>
 </body>
 </html>
