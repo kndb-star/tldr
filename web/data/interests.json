@@ -1,0 +1,9 @@
+{
+  "tech": {
+    "topics": ["AI", "Big tech", "Chips", "Security", "Technology policy"],
+    "regional_focus": "Include India when there is notable news."
+  },
+  "gaming": {
+    "games": ["Dota 2", "Counter-Strike 2", "Clash Royale"]
+  }
+}

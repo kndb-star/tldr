@@ -6,6 +6,7 @@ Static daily briefings for multiple sections (currently Tech and Gaming) deploye
 
 - `web/index.html`, `web/styles.css`, `web/app.js` — frontend; section tabs are rendered from `sections.json`
 - `web/data/sections.json` — ordered list of sections shown as tabs
+- `web/data/interests.json` — editorial interest lists for each section; consult these when researching briefings (the website and scheduler do not read them automatically)
 - `web/data/<section>/index.json` — archive index for that section, newest first
 - `web/data/<section>/YYYY-MM-DD.json` — one daily edition
 - `build.cjs` — copies `web/` (including `web/data/` and root `CNAME`) into `dist/`
