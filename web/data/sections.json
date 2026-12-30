@@ -1,0 +1,14 @@
+{
+  "sections": [
+    {
+      "id": "tech",
+      "label": "Tech",
+      "rule": "Today's Tech Briefing"
+    },
+    {
+      "id": "gaming",
+      "label": "Gaming",
+      "rule": "Today's Gaming Briefing"
+    }
+  ]
+}

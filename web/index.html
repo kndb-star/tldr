@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A concise, source-linked briefing on the stories shaping technology.">
+  <meta name="description" content="A concise, source-linked daily briefing on tech and gaming.">
   <meta name="color-scheme" content="dark light">
-  <title>TL;DR — A briefing for curious minds</title>
+  <title>TL;DR — Tech &amp; Gaming briefings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -17,13 +17,15 @@
   <div class="site-shell">
     <header class="site-top">
       <a class="wordmark" href="./" aria-label="TL;DR home"><span>TL;DR<span class="wordmark-dot">.</span></span></a>
+      <p class="site-note">Scraped from permitting sites, summarized and curated to my interests. Every story links its source.</p>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="night active" aria-hidden="true">☾</span><span class="day" aria-hidden="true">☀</span></button>
     </header>
 
     <main id="content" tabindex="-1">
+      <div class="section-tabs" id="section-tabs" role="tablist" aria-label="Briefing sections"></div>
       <div class="content-layout">
         <section class="briefing" aria-label="Today's briefing">
-          <div class="section-rule"><span>Today's Briefing</span></div>
+          <div class="section-rule"><span id="briefing-label">Today's Briefing</span></div>
           <p class="micro-label" id="edition-date">THE LATEST</p>
           <p id="coverage-note" class="coverage-note" hidden></p>
           <div id="status" class="state" role="status" aria-live="polite"><span class="state-code">// LOADING</span><p>Fetching the latest briefing…</p></div>
@@ -39,7 +41,7 @@
       </div>
     </main>
     <footer class="site-footer">
-      <p>Scraped from permitting sites, summarized and curated to my interests. Every story links its source.</p>
+      <span>konark_debbarma © <span id="copyright-year">2026</span></span>
       <a href="#content">BACK TO TOP ↑</a>
     </footer>
   </div>

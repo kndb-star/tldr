@@ -6,6 +6,10 @@ function isValidDate(value) {
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
+function isValidSection(value) {
+  return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
 function createDataClient(config = {}, fetcher = globalThis.fetch) {
   const baseUrl = config.baseUrl || (typeof document !== 'undefined' ? document.baseURI : undefined);
   function dataUrl(path) {
@@ -31,8 +35,25 @@ function createDataClient(config = {}, fetcher = globalThis.fetch) {
     }
   }
   function isText(value) { return typeof value === 'string'; }
-  async function listEditions() {
-    const body = await fetchJson('index.json');
+  function checkSection(section) {
+    if (!isValidSection(section)) throw new Error('Invalid briefing section.');
+    return section;
+  }
+  async function listSections() {
+    const body = await fetchJson('sections.json');
+    if (!body || typeof body !== 'object' || !Array.isArray(body.sections)) throw new Error('The sections list is invalid.');
+    const seen = new Set();
+    return body.sections.map(section => {
+      if (!section || typeof section !== 'object' || !isValidSection(section.id) || seen.has(section.id) ||
+          !isText(section.label) || !section.label.trim() || !isText(section.rule) || !section.rule.trim()) {
+        throw new Error('The sections list is invalid.');
+      }
+      seen.add(section.id);
+      return { id: section.id, label: section.label, rule: section.rule };
+    });
+  }
+  async function listEditions(section = 'tech') {
+    const body = await fetchJson(`${checkSection(section)}/index.json`);
     if (!body || typeof body !== 'object' || !Array.isArray(body.editions)) throw new Error('The briefing index is invalid.');
     const seen = new Set();
     const editions = body.editions.map(edition => {
@@ -45,9 +66,10 @@ function createDataClient(config = {}, fetcher = globalThis.fetch) {
     });
     return editions.sort((a, b) => b.edition_date.localeCompare(a.edition_date));
   }
-  async function getEdition(editionDate) {
+  async function getEdition(section, editionDate) {
+    checkSection(section);
     if (!isValidDate(editionDate)) throw new Error('Invalid edition date.');
-    const body = await fetchJson(`${editionDate}.json`);
+    const body = await fetchJson(`${section}/${editionDate}.json`);
     if (!body || typeof body !== 'object' || body.edition_date !== editionDate || !isText(body.title) ||
         !(body.coverage_note == null || isText(body.coverage_note)) || !(body.source_run_at == null || isText(body.source_run_at)) ||
         !Array.isArray(body.stories)) {
@@ -75,7 +97,7 @@ function createDataClient(config = {}, fetcher = globalThis.fetch) {
       stories,
     };
   }
-  return { listEditions, getEdition };
+  return { listSections, listEditions, getEdition };
 }
 
 function safeUrl(value) { try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null; } catch { return null; } }
@@ -85,9 +107,11 @@ function formatDate(value) {
   if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== value) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
 }
-if (typeof module !== 'undefined') module.exports = { createDataClient, safeUrl, formatDate, isValidDate };
+if (typeof module !== 'undefined') module.exports = { createDataClient, safeUrl, formatDate, isValidDate, isValidSection };
 
 if (typeof document !== 'undefined') {
+  const year = document.getElementById('copyright-year');
+  if (year) year.textContent = String(new Date().getFullYear());
   const themeToggle = document.querySelector('.theme-toggle');
   if (themeToggle) themeToggle.addEventListener('click', () => {
     const light = document.documentElement.classList.toggle('light');
@@ -97,7 +121,10 @@ if (typeof document !== 'undefined') {
     themeToggle.querySelector('.day').classList.toggle('active', light);
   });
   const client = createDataClient();
-  const ui = Object.fromEntries(['edition-date', 'coverage-note', 'status', 'stories', 'archive-list'].map(id => [id, document.getElementById(id)]));
+  const ui = Object.fromEntries(['briefing-label', 'edition-date', 'coverage-note', 'status', 'stories', 'archive-list', 'section-tabs'].map(id => [id, document.getElementById(id)]));
+  let sections = [];
+  let tabs = [];
+  let activeSection = null;
   let editions = [];
   let activeDate = null;
   let requestVersion = 0;
@@ -118,6 +145,19 @@ if (typeof document !== 'undefined') {
       status.append(button);
     }
     status.hidden = false;
+  }
+  function renderTabs() {
+    ui['section-tabs'].replaceChildren();
+    tabs = sections.map(section => {
+      const tab = element('button', 'section-tab', section.label);
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.dataset.section = section.id;
+      tab.setAttribute('aria-selected', 'false');
+      tab.addEventListener('click', () => loadSection(section.id));
+      ui['section-tabs'].append(tab);
+      return tab;
+    });
   }
   function renderArchive() {
     ui['archive-list'].replaceChildren();
@@ -172,6 +212,7 @@ if (typeof document !== 'undefined') {
   }
   async function selectEdition(edition) {
     const version = ++requestVersion;
+    const section = activeSection;
     activeDate = edition.edition_date;
     renderArchive();
     ui['edition-date'].textContent = formatDate(edition.edition_date).toUpperCase();
@@ -180,7 +221,7 @@ if (typeof document !== 'undefined') {
     ui.stories.replaceChildren();
     setStatus('LOADING', 'Fetching this edition…');
     try {
-      const briefing = await client.getEdition(edition.edition_date);
+      const briefing = await client.getEdition(section, edition.edition_date);
       if (version !== requestVersion) return;
       ui['coverage-note'].textContent = String(briefing.coverage_note || '');
       ui['coverage-note'].hidden = !briefing.coverage_note;
@@ -191,22 +232,62 @@ if (typeof document !== 'undefined') {
       if (version === requestVersion) setStatus('UNAVAILABLE', error.message || 'Could not load this edition.', () => selectEdition(edition));
     }
   }
-  async function start() {
-    ++requestVersion;
+  async function loadSection(sectionId) {
+    const section = sections.find(item => item.id === sectionId);
+    if (!section) return;
+    const version = ++requestVersion;
+    activeSection = sectionId;
     activeDate = null;
     editions = [];
+    ui['briefing-label'].textContent = section.rule;
+    tabs.forEach(tab => {
+      const current = tab.dataset.section === sectionId;
+      tab.classList.toggle('active', current);
+      tab.setAttribute('aria-selected', String(current));
+    });
     ui.stories.replaceChildren();
+    ui['coverage-note'].textContent = '';
     ui['coverage-note'].hidden = true;
     ui['edition-date'].textContent = 'THE LATEST';
     ui['archive-list'].replaceChildren(element('p', 'archive-placeholder', 'Loading editions…'));
     setStatus('LOADING', 'Fetching the latest briefing…');
     try {
-      const rows = await client.listEditions();
+      const rows = await client.listEditions(sectionId);
+      if (version !== requestVersion) return;
       editions = rows;
       renderArchive();
       if (!rows.length) { setStatus('EMPTY', 'No briefings have been published yet. Check back soon.'); return; }
       await selectEdition(rows[0]);
     } catch (error) {
+      if (version !== requestVersion) return;
+      ui['archive-list'].replaceChildren(element('p', 'archive-placeholder', 'Archive unavailable.'));
+      setStatus('UNAVAILABLE', error.message || 'Could not load the briefing.', () => loadSection(sectionId));
+    }
+  }
+  async function start() {
+    const version = ++requestVersion;
+    sections = [];
+    tabs = [];
+    activeSection = null;
+    activeDate = null;
+    editions = [];
+    ui['section-tabs'].replaceChildren();
+    ui['briefing-label'].textContent = "Today's Briefing";
+    ui.stories.replaceChildren();
+    ui['coverage-note'].textContent = '';
+    ui['coverage-note'].hidden = true;
+    ui['edition-date'].textContent = 'THE LATEST';
+    ui['archive-list'].replaceChildren(element('p', 'archive-placeholder', 'Loading editions…'));
+    setStatus('LOADING', 'Fetching briefing sections…');
+    try {
+      const loaded = await client.listSections();
+      if (version !== requestVersion) return;
+      sections = loaded;
+      renderTabs();
+      if (!sections.length) { setStatus('EMPTY', 'No briefing sections have been published yet.'); return; }
+      await loadSection(sections[0].id);
+    } catch (error) {
+      if (version !== requestVersion) return;
       ui['archive-list'].replaceChildren(element('p', 'archive-placeholder', 'Archive unavailable.'));
       setStatus('UNAVAILABLE', error.message || 'Could not load the briefing.', start);
     }

@@ -1,22 +1,42 @@
 # Agent Guide — TL;DR
 
-Static daily tech briefing deployed to GitHub Pages. No database, API, backend, build dependencies, tests, or docs beyond this file.
+Static daily briefings for multiple sections (currently Tech and Gaming) deployed to GitHub Pages. No database, API, backend, build dependencies, tests, or docs beyond this file.
 
 ## Layout
 
-- `web/index.html`, `web/styles.css`, `web/app.js` — frontend
-- `web/data/index.json` — archive index, newest first
-- `web/data/YYYY-MM-DD.json` — one daily edition
+- `web/index.html`, `web/styles.css`, `web/app.js` — frontend; section tabs are rendered from `sections.json`
+- `web/data/sections.json` — ordered list of sections shown as tabs
+- `web/data/<section>/index.json` — archive index for that section, newest first
+- `web/data/<section>/YYYY-MM-DD.json` — one daily edition
 - `build.cjs` — copies `web/` (including `web/data/` and root `CNAME`) into `dist/`
 - `.github/workflows/deploy-pages.yml` — builds and deploys `dist/` on push to `main`
 
+Current sections: `tech` and `gaming`. Gaming updates (Dota 2, CS2, Clash Royale, etc.) all go under the single `gaming` section.
+
+## Adding a new section (no code change)
+
+1. Create `web/data/<section>/index.json` (start with `{"editions": []}` if empty) and day files as needed.
+2. Add an entry to `web/data/sections.json`:
+
+```json
+{
+  "sections": [
+    { "id": "tech", "label": "Tech", "rule": "Today's Tech Briefing" },
+    { "id": "gaming", "label": "Gaming", "rule": "Today's Gaming Briefing" },
+    { "id": "ai", "label": "AI", "rule": "Today's AI Briefing" }
+  ]
+}
+```
+
+`id` must be lowercase letters/digits with single hyphens (no spaces/slashes). Order in `sections.json` determines tab order; the first section is the default.
+
 ## Publishing a daily briefing
 
-1. Write `web/data/YYYY-MM-DD.json` (one file per day, year-first date).
-2. Add/replace that edition at the top of `web/data/index.json`.
+1. Write `web/data/<section>/YYYY-MM-DD.json` (one file per day, year-first date).
+2. Add/replace that edition at the top of `web/data/<section>/index.json`.
 3. Commit and push to `main`. The GitHub Actions workflow redeploys automatically. Never commit secrets.
 
-`edition_date` is the unique key: rerunning the same date overwrites that day's file and replaces its index entry.
+`edition_date` is the unique key within a section: rerunning the same date overwrites that day's file and replaces its index entry.
 
 ### Day file
 
@@ -69,6 +89,6 @@ Open `http://127.0.0.1:8765/`. The frontend validates JSON strictly; malformed f
 
 ## Constraints
 
-- Keep the existing UI design unless asked: centered single-column content, theme toggle top right, no sidebar, Today's Briefing left, sticky Archives top right.
+- Keep the existing UI design unless asked: centered single-column content, theme toggle top right, section tabs from `sections.json`, no sidebar, Today's Tech Briefing/Today's Gaming Briefing label left, sticky Archives top right, footer message moved to header.
 - No API URLs, repository secrets, database, extra dependencies, or build tooling needed.
 - Avoid adding extra files or bloat to the repo.
