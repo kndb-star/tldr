@@ -1,6 +1,15 @@
 ﻿{
   "editions": [
     {
+      "edition_date": "2026-12-31",
+      "title": "Tech TL;DR, Thursday 31 December",
+      "headlines": [
+        "AI chips — reported financing deal",
+        "Security — encryption migration",
+        "Government cyberattack"
+      ]
+    },
+    {
       "edition_date": "2026-12-30",
       "title": "Tech TL;DR, Wednesday 30 December",
       "headlines": [

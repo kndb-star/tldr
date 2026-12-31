@@ -1,0 +1,38 @@
+{
+  "edition_date": "2026-12-31",
+  "title": "Tech TL;DR, Thursday 31 December",
+  "coverage_note": "News from the 24 hours preceding 10:45 a.m. IST on December 31.",
+  "source_run_at": "2026-12-31T10:46:30+05:30",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "AI chips — reported financing deal",
+      "summary": "Oracle has reportedly arranged to borrow up to $15.7 billion from Broadcom to buy OpenAI’s custom Jalapeño chips. The deal, first reported by The Information, illustrates the scale and interconnected financing behind AI computing infrastructure.",
+      "source_links": [{ "label": "CNBC", "url": "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html" }],
+      "action_note": null,
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 2,
+      "headline": "Security — encryption migration",
+      "summary": "US agencies issued further guidance urging organizations to accelerate migration away from certain cryptographic systems.",
+      "source_links": [
+        { "label": "NIST", "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography" },
+        { "label": "The Next Web", "url": "https://thenextweb.com/news/nsa-encryption-list-ai-p-256-nist-2027" }
+      ],
+      "action_note": "Action for IT and security teams: review the guidance and prioritize affected systems; this is a migration task, not a consumer patch announcement.",
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 3,
+      "headline": "Government cyberattack",
+      "summary": "Slovakia’s Government Office confirmed an attack and took some services offline as a precaution. It said essential public services remained operational, but did not identify the affected systems or attacker.",
+      "source_links": [{ "label": "The Record", "url": "https://therecord.media/slovakia-cyberattack-government-office" }],
+      "action_note": null,
+      "image_url": null,
+      "image_alt": null
+    }
+  ]
+}
