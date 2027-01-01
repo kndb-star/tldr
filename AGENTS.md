@@ -14,6 +14,12 @@ Static daily briefings for multiple sections (currently Tech and Gaming) deploye
 
 Current sections: `tech` and `gaming`. Gaming updates (Dota 2, CS2, Clash Royale, etc.) all go under the single `gaming` section.
 
+## Gaming sources
+
+- Prefer official game updates from [Dota 2](https://www.dota2.com/news/updates), [Counter-Strike](https://www.counter-strike.net/news/updates), and [Clash Royale](https://supercell.com/en/games/clashroyale/blog/). For esports and independent context, consider HLTV, Liquipedia, Esports.gg, Eurogamer, and PC Gamer.
+- When publicly accessible, check [@DOTA2](https://x.com/DOTA2), [@CounterStrike](https://x.com/CounterStrike), [@ClashRoyale](https://x.com/ClashRoyale), and [@HLTVorg](https://x.com/HLTVorg). Treat posts as leads; confirm claims against official announcements or reliable reporting where possible, verify dates, link the specific source, and distinguish reports from confirmed news.
+- Do not bypass login walls or fabricate posts. If an account is inaccessible, use other sources and disclose the limitation when relevant. Do not publish an empty gaming edition when no substantive recent news is found.
+
 ## Adding a new section (no code change)
 
 1. Create `web/data/<section>/index.json` (start with `{"editions": []}` if empty) and day files as needed.
