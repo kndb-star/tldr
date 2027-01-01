@@ -1,0 +1,26 @@
+{
+  "edition_date": "2027-01-01",
+  "title": "Tech TL;DR, Friday 1 January",
+  "coverage_note": "Verified reporting from the 24 hours to 8:00 a.m. India time on 1 January. Fewer stories are included rather than padding the edition with older news.",
+  "source_run_at": "2027-01-01T08:00:00+05:30",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "Researchers warn of iPhone exploit development",
+      "summary": "Researchers told Reuters that attackers are testing a package combining two iOS vulnerabilities against visitors to real websites. They warn that outdated iPhones could be at risk; the exploit package was still being refined.",
+      "source_links": [{"label": "Reuters", "url": "https://www.reuters.com/technology/hackers-race-weaponize-recently-discovered-ios-vulnerabilities-researchers-say-2026-12-31/"}],
+      "action_note": "Install the latest iOS security update available for your device.",
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 2,
+      "headline": "Datadog reports partner network security incident",
+      "summary": "Datadog said it resolved a security issue affecting some partner network accounts after an employee's credentials were leaked, Reuters reported. The incident highlights the risks of compromised credentials in business software ecosystems.",
+      "source_links": [{"label": "Reuters", "url": "https://www.reuters.com/technology/hackers-breached-datadog-system-accessed-partner-data-information-reports-2026-12-31/"}],
+      "action_note": "Datadog partners should check the company's incident communications and follow any account-specific guidance.",
+      "image_url": null,
+      "image_alt": null
+    }
+  ]
+}

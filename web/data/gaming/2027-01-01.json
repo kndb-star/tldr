@@ -1,0 +1,24 @@
+{
+  "edition_date": "2027-01-01",
+  "title": "Gaming TL;DR, Friday 1 January",
+  "coverage_note": "Developments reported in the 24 hours to 8:00 a.m. India time on 1 January. No substantive new Dota 2 or Clash Royale development was verified for this window.",
+  "source_run_at": "2027-01-01T08:00:00+05:30",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "CS2: Lynn Vision closes as z4KR joins TYLOO",
+      "summary": "Chinese esports organization Lynn Vision announced it is ceasing operations after almost a decade, HLTV reported. Separately, TYLOO confirmed the signing of Lynn Vision AWPer Sike ‘z4KR’ Zhang.",
+      "source_links": [{"label": "HLTV: Lynn Vision", "url": "https://www.hltv.org/news/46336/lynn-vision-cease-operations"}, {"label": "HLTV: TYLOO", "url": "https://www.hltv.org/news/46334/tyloo-confirm-z4kr-signing"}],
+      "image_url": null,
+      "image_alt": null
+    },
+    {
+      "display_order": 2,
+      "headline": "CS2: MIBR confirms insani departure",
+      "summary": "MIBR announced that Felipe ‘insani’ Yuji is leaving after more than five years with the Brazilian organization, HLTV reported. His departure ends a tenure that began with MIBR's academy team.",
+      "source_links": [{"label": "HLTV", "url": "https://www.hltv.org/news/46337/mibr-bid-farewell-to-insani"}],
+      "image_url": null,
+      "image_alt": null
+    }
+  ]
+}

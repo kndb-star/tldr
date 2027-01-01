@@ -1,3 +1,9 @@
 {
-  "editions": []
+  "editions": [
+    {
+      "edition_date": "2027-01-01",
+      "title": "Gaming TL;DR, Friday 1 January",
+      "headlines": ["CS2: Lynn Vision closes as z4KR joins TYLOO", "CS2: MIBR confirms insani departure"]
+    }
+  ]
 }

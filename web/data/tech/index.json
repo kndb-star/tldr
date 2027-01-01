@@ -1,22 +1,19 @@
-﻿{
+{
   "editions": [
+    {
+      "edition_date": "2027-01-01",
+      "title": "Tech TL;DR, Friday 1 January",
+      "headlines": ["Researchers warn of iPhone exploit development", "Datadog reports partner network security incident"]
+    },
     {
       "edition_date": "2026-12-31",
       "title": "Tech TL;DR, Thursday 31 December",
-      "headlines": [
-        "AI chips — reported financing deal",
-        "Security — encryption migration",
-        "Government cyberattack"
-      ]
+      "headlines": ["AI chips — reported financing deal", "Security — encryption migration", "Government cyberattack"]
     },
     {
       "edition_date": "2026-12-30",
       "title": "Tech TL;DR, Wednesday 30 December",
-      "headlines": [
-        "Google AI code stolen",
-        "PaperCut fixes under-attack software",
-        "HaloPSA servers targeted"
-      ]
+      "headlines": ["Google AI code stolen", "PaperCut fixes under-attack software", "HaloPSA servers targeted"]
     }
   ]
 }
