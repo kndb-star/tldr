@@ -1,6 +1,11 @@
 {
   "editions": [
     {
+      "edition_date": "2027-01-02",
+      "title": "Gaming TL;DR, Saturday 2 January",
+      "headlines": ["CS2: JBOEN returns to BIG as gr1ks is benched", "CS2: fEAR extends his fnatic contract"]
+    },
+    {
       "edition_date": "2027-01-01",
       "title": "Gaming TL;DR, Friday 1 January",
       "headlines": ["CS2: Lynn Vision closes as z4KR joins TYLOO", "CS2: MIBR confirms insani departure"]

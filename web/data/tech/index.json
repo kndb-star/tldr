@@ -1,6 +1,11 @@
 {
   "editions": [
     {
+      "edition_date": "2027-01-02",
+      "title": "Tech TL;DR, Saturday 2 January",
+      "headlines": ["New York AI safety reporting law takes effect", "US chip restrictions on China poised to become law", "Incoming US House speaker calls for AI development pause"]
+    },
+    {
       "edition_date": "2027-01-01",
       "title": "Tech TL;DR, Friday 1 January",
       "headlines": ["Researchers warn of iPhone exploit development", "Datadog reports partner network security incident"]

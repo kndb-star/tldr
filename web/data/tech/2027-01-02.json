@@ -1,0 +1,26 @@
+{
+  "edition_date": "2027-01-02",
+  "title": "Tech TL;DR, Saturday 2 January",
+  "coverage_note": "Coverage window: 1 January 08:00 to 2 January 08:00 India time.",
+  "source_run_at": "2027-01-02T02:30:32Z",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "New York AI safety reporting law takes effect",
+      "summary": "Frontier AI developers operating in New York must report narrowly defined critical safety incidents within 72 hours and publish transparency reports for new or substantially changed models. The rules add state-level oversight for advanced AI developers.",
+      "source_links": [{"label": "Reuters via Yahoo", "url": "https://finance.yahoo.com/news/articles/york-ai-safety-law-takes-111012785.html"}]
+    },
+    {
+      "display_order": 2,
+      "headline": "US chip restrictions on China poised to become law",
+      "summary": "Reuters reports that new restrictions on advanced chips and chipmaking equipment are expected to become law if President Trump follows through on his pledge not to veto them. The proposed controls could affect semiconductor suppliers and heighten US-China trade tensions; the report does not confirm enactment.",
+      "source_links": [{"label": "Reuters via Yahoo", "url": "https://finance.yahoo.com/news/us-chip-curbs-china-set-143115436.html"}]
+    },
+    {
+      "display_order": 3,
+      "headline": "Incoming US House speaker calls for AI development pause",
+      "summary": "Hakeem Jeffries called for a pause in advanced AI model development until safety can be assured, the Financial Times reported. It signals a tougher political stance, not an enacted pause.",
+      "source_links": [{"label": "Reuters via Yahoo", "url": "https://finance.yahoo.com/news/incoming-us-house-speaker-jeffries-183424753.html"}]
+    }
+  ]
+}

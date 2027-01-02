@@ -1,0 +1,20 @@
+{
+  "edition_date": "2027-01-02",
+  "title": "Gaming TL;DR, Saturday 2 January",
+  "coverage_note": "Coverage window: 1 January 08:00 to 2 January 08:00 India time. No substantive recent Dota 2 or Clash Royale development was verified. X account posts were not accessible for review.",
+  "source_run_at": "2027-01-02T02:30:32Z",
+  "stories": [
+    {
+      "display_order": 1,
+      "headline": "CS2: JBOEN returns to BIG as gr1ks is benched",
+      "summary": "Jason ‘JBOEN’ Boe Nielsen has returned to BIG's starting lineup after his FaZe loan expired, replacing Gleb ‘gr1ks’ Gazin, HLTV reports. He is set to debut in the BLAST Bounty qualifier.",
+      "source_links": [{"label": "HLTV", "url": "https://www.hltv.org/news/46340/jboen-returns-to-big-to-replace-gr1ks"}]
+    },
+    {
+      "display_order": 2,
+      "headline": "CS2: fEAR extends his fnatic contract",
+      "summary": "Fnatic captain Rodion ‘fEAR’ Smyk has re-signed for the season, HLTV reports, after the organisation's change in ownership. The team has qualified for PGL Cluj-Napoca and ESL Pro League 25.",
+      "source_links": [{"label": "HLTV", "url": "https://www.hltv.org/news/46339/fear-renews-deal-at-fnatic"}]
+    }
+  ]
+}
